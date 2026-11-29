@@ -2,7 +2,9 @@
 
 ## 現在の状態
 
-名前予約が完了し、正式な Identity Name で提出用 MSIX を生成できる状態になった。生成物は `dist\msix-store\DeviceWarden-store.msix`（署名済み、21.1 MB）。提出はまだしておらず、製品の状態は In draft。
+名前予約が完了し、正式な Identity Name で提出用 MSIX を生成できる状態になった。生成物は `dist\msix-store\DeviceWarden-store.msix`（署名済み、21.1 MB）。
+
+**2026-11-29 追記:** Microsoft Store での公開を確認した。製品ページは <https://apps.microsoft.com/detail/9P1HSTHZX5KH>。以降の更新は同じ手順で MSIX を作り、Partner Center から再提出する。
 
 ## 確定している正式値
 
