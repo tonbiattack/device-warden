@@ -30,6 +30,8 @@ Windows に複数の実機とエミュレーターがつながっていると、
 
 Device Warden は端末ごとに同時1件のリースをローカルのSQLiteに記録し、その状態をトレイUIと、認証付きの小さなCLI/HTTP APIで公開します。
 
+**Microsoft Store で公開中** — [Device Warden を入手する](https://apps.microsoft.com/detail/9P1HSTHZX5KH)（無料）
+
 ## 主な機能
 
 - **リースBroker** — `claim` / `heartbeat` / `release` / `list` を提供。端末あたり有効なリースは1件だけで、確認してから取得するのではなくDB制約で排他する。
@@ -60,9 +62,11 @@ Python、データフォルダ、Brokerトークン、Brokerの応答、`adb`、
 
 失敗が1つでもあれば終了コードは 1 です。
 
-## MSIX の技術検証
+## Microsoft Store
 
-Microsoft Store 向けの MSIX 化は調査中です。開発者モードで登録する**検証用ビルド**のみで、通常利用や Store 提出には使えません。登録・起動・隔離・永続化・アンインストールは実機で確認しましたが、署名済み配布、実端末との連携、WACK の全項目 PASS は未達です。詳細は [MSIX 技術検証](docs/MSIX-TECHNICAL-VALIDATION.md)、提出用の切り替えは [Store 提出用 MSIX の準備](docs/STORE-SUBMISSION.md) を参照してください。
+Microsoft Store で公開中です: [Device Warden](https://apps.microsoft.com/detail/9P1HSTHZX5KH)
+
+Store 版は MSIX パッケージで配布され、更新も Store 経由で行われます。MSIX 化の技術検証の記録は [MSIX 技術検証](docs/MSIX-TECHNICAL-VALIDATION.md)、提出用ビルドの手順は [Store 提出用 MSIX の準備](docs/STORE-SUBMISSION.md) を参照してください。
 
 ## 動作環境
 
@@ -74,6 +78,12 @@ Microsoft Store 向けの MSIX 化は調査中です。開発者モードで登�
 | Node.js 24 以上 | OpenCodeプラグインのテスト用 |
 
 ## インストール
+
+### Microsoft Store から（簡単）
+
+[Microsoft Store の Device Warden](https://apps.microsoft.com/detail/9P1HSTHZX5KH) からインストールできます。利用には別途 Android SDK Platform Tools（`adb`）が `PATH` 上に必要です。
+
+### ソースから
 
 ```powershell
 git clone https://github.com/tonbiattack/device-warden.git
