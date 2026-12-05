@@ -70,12 +70,8 @@ class App:
         ttk.Label(root, text='「管理内では未確保」は空きの保証ではありません。直接ADB操作や物理的な利用は検知できません。', foreground='#a03319').pack(pady=6)
         self.message = ttk.Label(root, text='')
         self.message.pack()
-        self.notebook = ttk.Notebook(root)
-        self.notebook.pack(fill='both', expand=True, padx=8, pady=4)
-        devices = ttk.Frame(self.notebook)
-        apps = ttk.Frame(self.notebook)
-        self.notebook.add(devices, text='端末')
-        self.notebook.add(apps, text='アプリ')
+        devices = ttk.Frame(root)
+        devices.pack(fill='both', expand=True, padx=8, pady=4)
         columns = ('name', 'connection', 'status', 'owner', 'policy', 'used', 'seen')
         self.tree = ttk.Treeview(devices, columns=columns, show='headings', height=12)
         for key, title, width in [('name','端末',160),('connection','ADB',100),('status','利用可否',185),('owner','確保者',200),('policy','AI',55),('used','最終利用',145),('seen','最終確認',145)]:
@@ -91,46 +87,12 @@ class App:
         for label, fn in [('再確認', self.reconfirm), ('scrcpy', self.scrcpy), ('名前変更', self.rename), ('表示切替', self.toggle_hidden), ('削除', self.delete), ('新規端末のAI既定', self.default_policy), ('履歴', self.audit), ('自動起動', self.autostart)]:
             ttk.Button(bar, text=label, command=fn).pack(side='left')
         ttk.Checkbutton(devices, text='非表示端末も表示', variable=self.hidden, command=self.load).pack()
-        ttk.Label(apps, text='接続中の端末のみ再取得します。未接続の端末は最後に取得した値を表示します。', foreground='#a03319').pack(pady=2)
-        self.apps_tree = ttk.Treeview(apps, columns=('app',), show='headings', height=12)
-        self.apps_tree.heading('app', text='アプリ')
-        self.apps_tree.column('app', width=240)
-        self.apps_tree.pack(fill='both', expand=True)
-        app_bar = ttk.Frame(apps)
-        app_bar.pack(fill='x', pady=5)
-        ttk.Button(app_bar, text='再取得', command=self.scan_apps).pack(side='left')
-        ttk.Button(app_bar, text='対象アプリ追加', command=self.track_app).pack(side='left')
-        ttk.Button(app_bar, text='対象から削除', command=self.untrack_app).pack(side='left')
         root.protocol('WM_DELETE_WINDOW', root.withdraw)
-        self.apps_devices = []
         self.load()
-        self.refresh_apps()
-        root.bind_all('<Control-Tab>', self.next_tab)
-        root.bind_all('<Control-Shift-Tab>', self.previous_tab)
         self.tick()
-
-    def next_tab(self, event=None):
-        """Ctrl+Tab cycles through the tabs; Ctrl+Shift+Tab goes backwards."""
-        self._switch_tab(1)
-        return 'break'
-
-    def previous_tab(self, event=None):
-        self._switch_tab(-1)
-        return 'break'
-
-    def _switch_tab(self, step):
-        count = len(self.notebook.tabs())
-        if count < 2:
-            return
-        current = self.notebook.index('current')
-        self.notebook.select((current + step) % count)
-        if self.notebook.index('current') == 1:
-            self.refresh_apps()
 
     def tick(self):
         self.load()
-        if self.notebook.index('current') == 1:
-            self.refresh_apps()
         self.root.after(10000, self.tick)
 
     def run(self, action, **args):
@@ -200,65 +162,6 @@ class App:
         if d and d['kind'] and messagebox.askyesno('強制解放', '作業中のAIや利用者の操作を中断し、競合を引き起こす可能性があります。強制解放しますか？'):
             self.run('force-release', acknowledge=True, device_id=d['id'])
             self.load()
-
-    def scan_apps(self):
-        self.run('apps-scan')
-        self.refresh_apps()
-
-    def refresh_apps(self):
-        tree = self.apps_tree
-        matrix = self.run('apps-matrix')
-        if matrix is None:
-            return
-        devices = matrix['devices']
-        columns = ['app'] + [device['id'] for device in devices]
-        tree.configure(columns=columns, displaycolumns=columns)
-        tree.heading('app', text='アプリ')
-        tree.column('app', width=220, anchor='w')
-        for device in devices:
-            label = device['display_name']
-            if device['connection'] != 'connected':
-                label += '（未接続）'
-            tree.heading(device['id'], text=label)
-            tree.column(device['id'], width=150, anchor='center')
-        tree.delete(*tree.get_children())
-        for app in matrix['apps']:
-            values = [app['label']]
-            for device in devices:
-                cell = app['cells'].get(device['id'])
-                if cell is None:
-                    values.append('—')
-                elif cell.get('error'):
-                    values.append('取得失敗')
-                elif cell.get('version_code') is None and cell.get('version_name') is None:
-                    values.append('未インストール')
-                else:
-                    version = f"{cell.get('version_name') or '?'} ({cell.get('version_code') or '?'})"
-                    status = cell.get('status')
-                    if status == 'old':
-                        version += ' ↓'
-                    elif status == 'newer':
-                        version += ' ↑'
-                    values.append(version)
-            tree.insert('', 'end', iid=app['package'], values=values)
-        self.apps_devices = devices
-        if not matrix['apps']:
-            self.message.config(text='対象アプリが未登録です。「対象アプリ追加」からパッケージを登録してください。')
-
-    def track_app(self):
-        package = simpledialog.askstring('対象アプリ', 'パッケージ名（例: com.example.app）', parent=self.root)
-        if package:
-            label = simpledialog.askstring('対象アプリ', '表示名（任意）', parent=self.root)
-            self.run('apps-track', package=package.strip(), label=(label or '').strip() or None)
-            self.scan_apps()
-
-    def untrack_app(self):
-        selected = self.apps_tree.selection()
-        if not selected:
-            messagebox.showinfo('対象アプリ', '削除するアプリを選択してください。')
-            return
-        self.run('apps-untrack', package=selected[0])
-        self.refresh_apps()
 
     def reconfirm(self):
         d = self.require_selection()

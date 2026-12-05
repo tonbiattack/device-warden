@@ -14,7 +14,7 @@ import tkinter as tk
 from ctypes import wintypes
 from pathlib import Path
 
-from PIL import ImageGrab
+from PIL import Image
 
 import device_warden.gui as gui
 
@@ -22,18 +22,55 @@ ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / 'docs' / 'store' / 'screenshots'
 
 
+class BITMAPINFOHEADER(ctypes.Structure):
+    _fields_ = [
+        ('biSize', wintypes.DWORD), ('biWidth', wintypes.LONG),
+        ('biHeight', wintypes.LONG), ('biPlanes', wintypes.WORD),
+        ('biBitCount', wintypes.WORD), ('biCompression', wintypes.DWORD),
+        ('biSizeImage', wintypes.DWORD), ('biXPelsPerMeter', wintypes.LONG),
+        ('biYPelsPerMeter', wintypes.LONG), ('biClrUsed', wintypes.DWORD),
+        ('biClrImportant', wintypes.DWORD),
+    ]
+
+
+class BITMAPINFO(ctypes.Structure):
+    _fields_ = [('bmiHeader', BITMAPINFOHEADER), ('bmiColors', wintypes.DWORD * 3)]
+
+
 def grab_client(root):
-    """Capture only the client area, so the window frame adds no black border."""
+    """Capture only the client area through PrintWindow.
+
+    PrintWindow renders the window itself, so flyouts and other windows cannot
+    end up in the Store screenshot (a screen grab once caught the Alt+Tab hint).
+    """
     user32 = ctypes.windll.user32
+    gdi32 = ctypes.windll.gdi32
     hwnd = root.winfo_id()
     rect = wintypes.RECT()
     user32.GetClientRect(hwnd, ctypes.byref(rect))
-    origin = wintypes.POINT(0, 0)
-    user32.ClientToScreen(hwnd, ctypes.byref(origin))
-    return ImageGrab.grab(
-        bbox=(origin.x, origin.y, origin.x + rect.right, origin.y + rect.bottom),
-        all_screens=True,
-    ).convert('RGB')
+    width, height = rect.right, rect.bottom
+
+    hdc = user32.GetDC(hwnd)
+    memory = gdi32.CreateCompatibleDC(hdc)
+    bitmap = gdi32.CreateCompatibleBitmap(hdc, width, height)
+    gdi32.SelectObject(memory, bitmap)
+    if not user32.PrintWindow(hwnd, memory, 2):
+        raise RuntimeError('PrintWindow failed')
+
+    info = BITMAPINFO()
+    info.bmiHeader.biSize = ctypes.sizeof(BITMAPINFOHEADER)
+    info.bmiHeader.biWidth = width
+    info.bmiHeader.biHeight = -height
+    info.bmiHeader.biPlanes = 1
+    info.bmiHeader.biBitCount = 32
+    buffer = ctypes.create_string_buffer(width * height * 4)
+    gdi32.GetDIBits(memory, bitmap, 0, height, buffer, ctypes.byref(info), 0)
+
+    image = Image.frombuffer('RGB', (width, height), buffer, 'raw', 'BGRX', 0, 1)
+    gdi32.DeleteObject(bitmap)
+    gdi32.DeleteDC(memory)
+    user32.ReleaseDC(hwnd, hdc)
+    return image
 
 
 def load_demo_module():
@@ -111,15 +148,6 @@ def main():
     devices = OUT / '01-devices.png'
     devices_image.save(devices)
     print(f'wrote {devices} ({devices_image.width}x{devices_image.height})')
-
-    app.notebook.select(1)
-    root.update()
-    time.sleep(0.5)
-    root.update()
-    apps_image = grab_client(root)
-    apps = OUT / '02-apps.png'
-    apps_image.save(apps)
-    print(f'wrote {apps} ({apps_image.width}x{apps_image.height})')
 
     root.attributes('-topmost', False)
     root.destroy()
