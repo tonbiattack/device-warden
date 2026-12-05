@@ -16,7 +16,7 @@
 | Publisher | `CN=2F14A66E-02DF-43E2-93E0-5C5900B38D2E` |
 | PublisherDisplayName | `tonbiattack` |
 | DisplayName（アプリ表示名） | `Device Warden`（PublisherDisplayName とは別物） |
-| Version | `pyproject.toml` の version から4桁を生成（現在 `0.2.0.0`） |
+| Version | `pyproject.toml` の version から4桁を生成（現在 `0.2.1.0`） |
 
 `CN=2F14A66E-...` は開発者アカウント共通の Publisher で、秘密情報ではない。ZipScope / ZipSweep と同じ値。名前予約は約3か月で失効するため、その前に初回提出が必要。
 
@@ -70,7 +70,7 @@ Name=tonbiattack.DeviceWarden
 Publisher=CN=2F14A66E-02DF-43E2-93E0-5C5900B38D2E
 PublisherDisplayName=tonbiattack
 DisplayName=Device Warden
-Version=0.2.0.0
+Version=0.2.1.0
 Executable=DeviceWarden\DeviceWarden.exe
 StartupTask Enabled=false
 署名: 付与済み（自己署名のためローカルでは未信頼 = UnknownError）
