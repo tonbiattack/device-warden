@@ -299,11 +299,7 @@ Windowsの継承ACLや別ユーザーからのアクセスに関する注意は 
 
 ## アプリとバージョンの管理
 
-端末ごとに、開発中アプリのインストール状況とバージョンを一覧できます。同じウィンドウの「アプリ」タブに切り替えると表示され、行がアプリ、列が端末で、セルには `versionName (versionCode)`、未インストール、未取得などが入ります。タブは **Ctrl+Tab** で切り替えられ、**Ctrl+Shift+Tab** で逆方向に移動します。
-
-<p align="center">
-  <img src="docs/apps-screenshot.png" alt="アプリとバージョンのマトリクス" width="900">
-</p>
+端末ごとに、明示的に登録したアプリのインストール状況とバージョンを CLI で確認できます。行がアプリ、列が端末で、セルには `versionName (versionCode)`、未インストール、未取得などが入ります。GUI にはアプリのタブを置かず、アプリの更新管理は Obtainium に任せています。
 
 - 取得対象は**明示的に登録したパッケージだけ**です。端末内の全アプリを既定で収集しません。
 - 比較は `versionName` の文字列ではなく **versionCode** で行い、最新より小さいセルには `↓` を付けます。
@@ -343,7 +339,7 @@ device-warden catalog signatures <device_id>           # 端末の署名証明�
 device-warden catalog import-link                      # 一括インポート用リンク
 ```
 
-カタログに登録すると、そのパッケージは「アプリ」タブのバージョン管理にも自動で加わります。
+カタログに登録すると、そのパッケージは `device-warden apps` の追跡対象にも自動で加わります。
 
 ### 端末ごとの準備
 
@@ -425,7 +421,7 @@ python -m unittest discover -s tests -v
 node integrations/opencode/test.mjs        # Node.js 24 以上
 ```
 
-並列claim、ポリシー強制、切断・再接続時の所有者保持、heartbeat停止、ADB対象の固定、Broker認証、監査ログ、アイコンの状態優先度、自動起動の登録・解除、アプリ取得の端末別失敗分離とversionCode比較を網羅しています。`tests/test_broker_integration.py` は実際のBrokerを一時ポートで起動し、CLIをHTTP越しに動かします。CLIとBrokerの引数名の食い違いはモックでは見つからないためです。`tests/test_mcp.py` はMCPサーバのプロトコルとリース保持を、`tests/test_catalog.py` はObtainiumのリンク形式と署名確認を検証します。README用のスクリーンショットは `python scripts/capture-screenshot.py` と `python scripts/capture-apps-screenshot.py` で、架空のデータから再生成できます。
+並列claim、ポリシー強制、切断・再接続時の所有者保持、heartbeat停止、ADB対象の固定、Broker認証、監査ログ、アイコンの状態優先度、自動起動の登録・解除、アプリ取得の端末別失敗分離とversionCode比較を網羅しています。`tests/test_broker_integration.py` は実際のBrokerを一時ポートで起動し、CLIをHTTP越しに動かします。CLIとBrokerの引数名の食い違いはモックでは見つからないためです。`tests/test_mcp.py` はMCPサーバのプロトコルとリース保持を、`tests/test_catalog.py` はObtainiumのリンク形式と署名確認を検証します。README用のスクリーンショットは `python scripts/capture-screenshot.py` で、架空のデータから再生成できます。
 
 ## 制限
 

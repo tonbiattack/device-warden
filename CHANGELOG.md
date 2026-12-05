@@ -1,5 +1,11 @@
 # 変更履歴
 
+## 未リリース
+
+### 変更
+
+- GUI の「アプリ」タブを削除した。端末ごとのアプリ・バージョン確認は `device-warden apps` の CLI で引き続き行える。アプリの更新管理は Obtainium に任せる。
+
 ## Microsoft Store で公開 — 2026-11-29
 
 Microsoft Store での配布を開始した。Store 版は自動更新され、EXE 版は GitHub Releases で継続する。アプリの挙動は 0.2.0 から変わらない。

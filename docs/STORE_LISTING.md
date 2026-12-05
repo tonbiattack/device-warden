@@ -61,7 +61,6 @@ Store の要件（1366x768 以上、PNG）を満たす 1400x800 の PNG です�
 | 順序 | ファイル | 内容 |
 | --- | --- | --- |
 | 1 | `docs/store/screenshots/01-devices.png` | 端末一覧。未確保・AI使用中・自分が使用中・接続切れが並ぶ画面 |
-| 2 | `docs/store/screenshots/02-apps.png` | アプリタブ。端末ごとのインストール済みバージョンを比較する画面 |
 
 撮り直す場合:
 
